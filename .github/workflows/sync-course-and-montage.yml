@@ -22,7 +22,7 @@ jobs:
 
       - name: Update clean course files and montage skill
         env:
-          COURSE_SOURCE: https://github.com/Ntmib/content-agent.git
+          COURSE_SOURCE: https://github.com/mcdenil-skills/content-agent.git
           MONTAGE_SOURCE: https://github.com/lomakinigor/AutoMontage-Agent.git
         run: |
           set -euo pipefail
