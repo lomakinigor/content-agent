@@ -26,9 +26,32 @@ jobs:
           MONTAGE_SOURCE: https://github.com/lomakinigor/AutoMontage-Agent.git
         run: |
           set -euo pipefail
+          OVERLAY="$RUNNER_TEMP/lomakinigor-overlay"
+          mkdir -p "$OVERLAY"
+
+          for file in CLAUDE.md README.md obnovit-agenta.sh skill-series.tsv; do
+            if [ -f "$file" ]; then
+              mkdir -p "$OVERLAY/$(dirname "$file")"
+              cp -a "$file" "$OVERLAY/$file"
+            fi
+          done
+
+          for path in \
+            .claude/skills/installer \
+            .codex/skills/installer \
+            skills/installer \
+            skills/unpacking \
+            skills/script-pack; do
+            if [ -d "$path" ]; then
+              mkdir -p "$OVERLAY/$path"
+              rsync -a "$path/" "$OVERLAY/$path/"
+            fi
+          done
+
           git clone --depth 1 "$COURSE_SOURCE" "$RUNNER_TEMP/course-source"
           rsync -a --delete --exclude '.git' --exclude '.github' \
             "$RUNNER_TEMP/course-source/" "$GITHUB_WORKSPACE/"
+          rsync -a "$OVERLAY/" "$GITHUB_WORKSPACE/"
 
           git clone --depth 1 "$MONTAGE_SOURCE" "$RUNNER_TEMP/montage-source"
           for destination in skills/avtomontazh .claude/skills/avtomontazh .codex/skills/avtomontazh; do
